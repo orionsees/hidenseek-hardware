@@ -4,14 +4,7 @@
 Environment generation code for [Emergent Tool Use From Multi-Agent Autocurricula](https://arxiv.org/abs/1909.07528) ([blog](https://openai.com/blog/emergent-tool-use/))
 
 ### Installation
-This repository depends on the [mujoco-worldgen](https://github.com/openai/mujoco-worldgen) package. You will need to clone the mujoco-worldgen repository and install it and its dependencies:
-```
-pip install -r mujoco-worldgen/requirements.txt
-pip install -e mujoco-worldgen/
-pip install -e multi-agent-emergence-environments/
-```
-
-This repository has been tested only on Mac OS X and Ubuntu 16.04 with Python 3.6
+See the [top-level README](../README.md) (MuJoCo 4.1, Python 3.12, one `requirements.txt`).
 
 ### Use
 
@@ -28,8 +21,6 @@ The environments defined in this repository are: \
 You can test out environments by using the `bin/examine` script. Example usage: `bin/examine.py base`. \
 You can also use `bin/examine` to play a saved policy on an environment. There are several environment jsonnets and policies in the `examples` folder. Example usage:
 
-```bin/examine.py examples/hide_and_seek_quadrant.jsonnet examples/hide_and_seek_quadrant.npz``` 
+```bin/examine.py examples/hide_and_seek_quadrant.jsonnet examples/hide_and_seek_quadrant.npz```
 
-Note that to be able to play saved policies, you will need to install a few additional packages. You can do this via
-
-`pip install -r multi-agent-emergence-environments/requirements_ma_policy.txt`
+Saved policies run with the PyTorch port in `ma_policy/`. Its dependencies are in the top-level `requirements.txt`.

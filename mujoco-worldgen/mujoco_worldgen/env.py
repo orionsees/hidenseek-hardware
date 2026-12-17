@@ -2,10 +2,10 @@ import inspect
 import logging
 import hashlib
 
-import gym
+import mujoco_worldgen.gym_compat as gym
 import numpy as np
-from gym.spaces import Box, Tuple, Dict
-from mujoco_py import MjSimState
+from mujoco_worldgen.gym_compat.spaces import Box, Tuple, Dict
+from mujoco_worldgen.mjsim import MjSimState
 
 from mujoco_worldgen.util.types import enforce_is_callable
 from mujoco_worldgen.util.sim_funcs import (
@@ -401,7 +401,7 @@ class Env(gym.Env):
             if self.viewer is None:
                 # Inline import since this is only relevant on platforms
                 # which have GLFW support.
-                from mujoco_py.mjviewer import MjViewer  # noqa
+                from mujoco_worldgen.mjsim import MjViewer  # noqa
                 self.viewer = MjViewer(self.sim)
             self.viewer.render()
         elif mode == 'rgb_array':

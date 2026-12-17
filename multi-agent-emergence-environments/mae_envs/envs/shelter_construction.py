@@ -1,5 +1,5 @@
 import numpy as np
-import gym
+import mujoco_worldgen.gym_compat as gym
 from mujoco_worldgen.util.types import store_args
 from mujoco_worldgen.util.geometry import raycast
 from mae_envs.wrappers.multi_agent import (SplitMultiAgentActions, SplitObservations,

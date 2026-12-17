@@ -1,4 +1,4 @@
-import gym
+import mujoco_worldgen.gym_compat as gym
 import numpy as np
 from copy import deepcopy
 from mae_envs.wrappers.util import update_obs_space

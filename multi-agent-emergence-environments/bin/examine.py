@@ -3,7 +3,7 @@ import logging
 import click
 import numpy as np
 from os.path import abspath, dirname, join
-from gym.spaces import Tuple
+from mujoco_worldgen.gym_compat.spaces import Tuple
 
 from mae_envs.viewer.env_viewer import EnvViewer
 from mae_envs.wrappers.multi_agent import JoinMultiAgentActions
@@ -27,12 +27,12 @@ def main(argv):
     trained in and the hyperparameters used. The naming used is 'examples/<env_name>.jsonnet' for
     the environment jsonnet file and 'examples/<env_name>.npz' for the policy weights file.
     Example uses:
-        python3.6 bin/examine.py hide_and_seek
-        python3.6 bin/examine.py mae_envs/envs/base.py
-        python3.6 bin/examine.py base n_boxes=6 n_ramps=2 n_agents=3
-        python3.6 bin/examine.py my_env_jsonnet.jsonnet
-        python3.6 bin/examine.py my_env_jsonnet.jsonnet my_policy.npz
-        python3.6 bin/examine.py hide_and_seek my_policy.npz n_hiders=3 n_seekers=2 n_boxes=8 n_ramps=1
+        python bin/examine.py hide_and_seek
+        python bin/examine.py mae_envs/envs/base.py
+        python bin/examine.py base n_boxes=6 n_ramps=2 n_agents=3
+        python bin/examine.py my_env_jsonnet.jsonnet
+        python bin/examine.py my_env_jsonnet.jsonnet my_policy.npz
+        python bin/examine.py hide_and_seek my_policy.npz n_hiders=3 n_seekers=2 n_boxes=8 n_ramps=1
     '''
     names, kwargs = parse_arguments(argv)
 

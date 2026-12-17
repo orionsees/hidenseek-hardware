@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mae-envs"
+version = "0.1.0"
+description = "Hide-and-seek environments (mae_envs) and PyTorch inference for the pretrained policies (ma_policy)"
+requires-python = ">=3.12"
+dependencies = [
+    "mujoco-worldgen",
+    "numpy>=2",
+    "scipy",
+    "click",
+    "torch==2.15.0",           # version the port was verified on
+]
+
+[tool.uv.sources]
+mujoco-worldgen = { workspace = true }
+
+[tool.setuptools.packages.find]
+include = ["mae_envs*", "ma_policy*"]

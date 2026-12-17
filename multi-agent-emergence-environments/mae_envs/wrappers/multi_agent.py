@@ -1,7 +1,7 @@
-import gym
+import mujoco_worldgen.gym_compat as gym
 import numpy as np
 from scipy.linalg import circulant
-from gym.spaces import Tuple, Box, Dict
+from mujoco_worldgen.gym_compat.spaces import Tuple, Box, Dict
 from copy import deepcopy
 
 

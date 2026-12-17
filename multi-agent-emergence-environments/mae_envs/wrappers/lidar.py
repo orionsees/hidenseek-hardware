@@ -1,4 +1,4 @@
-import gym
+import mujoco_worldgen.gym_compat as gym
 import numpy as np
 from mujoco_worldgen.util.rotation import quat_from_angle_and_axis
 from mujoco_worldgen.util.geometry import raycast
@@ -95,7 +95,7 @@ class Lidar(gym.ObservationWrapper):
 
         lidar_endpoints = agent_pos[:, None, :] + self.lidar_rays
 
-        # Would be nice to vectorize in the future with better mujoco-py interface
+        # Would be nice to vectorize in the future with mujoco.mj_multiRay
         lidar = np.zeros((self.n_agents, self.n_lidar_per_agent))
         for i in range(self.n_agents):
             for j in range(self.n_lidar_per_agent):

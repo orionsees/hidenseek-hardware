@@ -2,7 +2,7 @@
 
 # Worldgen: Randomized MuJoCo environments
 
-Worldgen allows users to generate complex, heavily randomized environments environments. Examples of such environments can be found in the `examples` folder.
+Worldgen allows users to generate complex, heavily randomized environments environments. The hide-and-seek environments in `../multi-agent-emergence-environments` are built with it.
 
 Actions in `action_space` are all actuators of objects added during world building. Not all objects will have actuators, but some do (e.g. `ObjFromXML('particle')` and `ObjFromXML('particle_hinge')`). You can examine the meaning of a given action by looking at the xml file of the object in `assets/xmls/.../main.xml`
 
@@ -10,14 +10,7 @@ Observation spaces are inferred based on the outputs of the `get_obs` function i
 
 ## Installation
 
-This repository requires the MuJoCo physics engine (the repository has been tested with MuJoCo 1.50). To install MuJoCo, follow the instructions in the [mujoco-py](https://github.com/openai/mujoco-py/tree/1.50.1.0) repository.
-
-```
-    pip install -r requirements.txt
-    pip install -e .
-```
-
-This repository has been used on Mac OS X and Ubuntu 16.04 with Python 3.6
+This copy runs on MuJoCo 4.1 (official `mujoco` Python bindings) with Python 3.12. See the [top-level README](../README.md).
 
 ## Walkthrough
 
@@ -131,16 +124,7 @@ You can create new environments with Worldgen by subclassing the `Env` class and
 - `_get_obs`
 - `_get_reward` : You can also use a reward wrapper instead of defining this.
 
-You can see two examples in the `examples` folder - the `simple_particle` environment and the `particle_gather` environment.
-You can test out environments using the `/bin/examine` script, providing either a python script defining the `make_env` or a jsonnet file.
-
-```
-    ./bin/examine.py examples/simple_particle.py
-```
-
-```
-    ./bin/examine.py examples/example_env_examine.jsonnet
-```
+The hide-and-seek environments in `../multi-agent-emergence-environments/mae_envs/envs` are built this way. View any of them with `../multi-agent-emergence-environments/bin/examine.py`.
 
 ## Acknowledgements
 

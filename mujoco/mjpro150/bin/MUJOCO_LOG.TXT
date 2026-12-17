@@ -1,3 +1,0 @@
-Tue Apr 21 12:03:55 2026
-ERROR: Could not open activation key file mjkey.txt
-

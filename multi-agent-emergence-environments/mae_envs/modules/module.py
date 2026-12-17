@@ -26,7 +26,7 @@ class EnvModule():
                 and cache any variables you can only get after the sim is created
             Args:
                 env (gym.env): the environment
-                sim (mujoco_py.MJSim): mujoco simulation object
+                sim (mujoco_worldgen.mjsim.MjSim): mujoco simulation object
             Returns: None
         '''
         pass
@@ -36,7 +36,7 @@ class EnvModule():
             Create any observations specific to this module.
             Args:
                 env (gym.env): the environment
-                sim (mujoco_py.MJSim): mujoco simulation object
+                sim (mujoco_worldgen.mjsim.MjSim): mujoco simulation object
             Returns: dict of observations
         '''
         return {}

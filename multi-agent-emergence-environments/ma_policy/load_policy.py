@@ -1,77 +1,72 @@
+import io
 import os
-import numpy as np
-import tensorflow as tf
-import logging
-import sys
-import traceback
-import cloudpickle as pickle
+import pickle
+from collections import OrderedDict
 
+import numpy as np
+import torch
+
+from mujoco_worldgen.gym_compat import spaces
 from ma_policy.ma_policy import MAPolicy
 
 
-def shape_list(x):
+class _PolicyArgsUnpickler(pickle.Unpickler):
     '''
-        deal with dynamic shape in tensorflow cleanly
+    The .npz files store the policy constructor args as a cloudpickle containing
+    gym 0.10-era spaces. Map those classes to mujoco_worldgen.gym_compat and refuse
+    everything else, so loading a policy file never executes arbitrary code.
     '''
-    ps = x.get_shape().as_list()
-    ts = tf.shape(x)
-    return [ts[i] if ps[i] is None else ps[i] for i in range(len(ps))]
+    _ALLOWED = {
+        ('gym.spaces.box', 'Box'): spaces.Box,
+        ('gym.spaces.dict_space', 'Dict'): spaces.Dict,
+        ('gym.spaces.discrete', 'Discrete'): spaces.Discrete,
+        ('gym.spaces.multi_discrete', 'MultiDiscrete'): spaces.MultiDiscrete,
+        ('gym.spaces.tuple_space', 'Tuple'): spaces.Tuple,
+        ('collections', 'OrderedDict'): OrderedDict,
+        ('numpy', 'ndarray'): np.ndarray,
+        ('numpy', 'dtype'): np.dtype,
+        ('numpy.core.multiarray', '_reconstruct'): np._core.multiarray._reconstruct,
+        ('numpy._core.multiarray', '_reconstruct'): np._core.multiarray._reconstruct,
+    }
+
+    def find_class(self, module, name):
+        try:
+            return self._ALLOWED[(module, name)]
+        except KeyError:
+            raise pickle.UnpicklingError(f'Refusing to load {module}.{name} from a policy file')
 
 
-def replace_base_scope(var_name, new_base_scope):
-    split = var_name.split('/')
-    split[0] = new_base_scope
-    return os.path.normpath('/'.join(split))
-
-
-def load_variables(policy, weights):
-    weights = {os.path.normpath(key): value for key, value in weights.items()}
-    weights = {replace_base_scope(key, policy.scope): value for key, value in weights.items()}
-    assign_ops = []
-    for var in policy.get_variables():
-        var_name = os.path.normpath(var.name)
-        if var_name not in weights:
-            logging.warning(f"{var_name} was not found in weights dict. This will be reinitialized.")
-            tf.get_default_session().run(var.initializer)
-        else:
-            try:
-                assert np.all(np.array(shape_list(var)) == np.array(weights[var_name].shape))
-                assign_ops.append(var.assign(weights[var_name]))
-            except Exception:
-                traceback.print_exc(file=sys.stdout)
-                print(f"Error assigning weights of shape {weights[var_name].shape} to {var}")
-                sys.exit()
-    tf.get_default_session().run(assign_ops)
+def _weight_name(key):
+    '''policy/policy_net//dense6-0/kernel:0 -> policy_net/dense6-0/kernel'''
+    name = os.path.normpath(key)
+    if name.endswith(':0'):
+        name = name[:-2]
+    return name.split('/', 1)[1]
 
 
 def load_policy(path, env=None, scope='policy'):
     '''
-        Load a policy.
-        Args:
-            path (string): policy path
-            env (Gym.Env): This will update the observation space of the
-                policy that is returned
-            scope (string): The base scope for the policy variables
+    Load a policy saved by the original TF code (.npz).
+        path (string): policy path
+        env: if given, the policy uses this env's observation and action spaces
+        scope (string): kept for API compatibility (names of the stored weights
+            are resolved relative to their own base scope)
     '''
-    # TODO this will probably need to be changed when trying to run policy on GPU
-    if tf.get_default_session() is None:
-        tf_config = tf.ConfigProto(
-            inter_op_parallelism_threads=1,
-            intra_op_parallelism_threads=1)
-        sess = tf.Session(config=tf_config)
-        sess.__enter__()
+    # Same as the original TF session config (1 intra/inter-op thread): the network is
+    # small, and multi-threading only adds overhead and contention between processes.
+    if torch.get_num_threads() > 1:
+        torch.set_num_threads(1)
 
     policy_dict = dict(np.load(path))
-    policy_fn_and_args_raw = pickle.loads(policy_dict['policy_fn_and_args'])
-    policy_args = policy_fn_and_args_raw['args']
+    raw = policy_dict.pop('policy_fn_and_args')
+    policy_args = _PolicyArgsUnpickler(io.BytesIO(raw.tobytes())).load()['args']
     policy_args['scope'] = scope
-
     if env is not None:
         policy_args['ob_space'] = env.observation_space
         policy_args['ac_space'] = env.action_space
+    policy_dict.pop('version', None)
 
     policy = MAPolicy(**policy_args)
-    del policy_dict['policy_fn_and_args']
-
-    load_variables(policy, policy_dict)
+    policy.load_weights({_weight_name(k): v for k, v in policy_dict.items()})
+    policy.eval()
     return policy

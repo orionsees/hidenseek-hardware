@@ -1,0 +1,29 @@
+[project]
+name = "hidenseek"
+version = "0.1.0"
+description = "OpenAI hide-and-seek (Emergent Tool Use From Multi-Agent Autocurricula) on MuJoCo 4 with PyTorch policy inference"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "mujoco-worldgen",
+    "mae-envs",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.uv]
+package = false          # the root only ties the workspace together
+
+[tool.uv.workspace]
+members = ["mujoco-worldgen", "multi-agent-emergence-environments"]
+
+[tool.uv.sources]
+mujoco-worldgen = { workspace = true }
+mae-envs = { workspace = true }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# a sourced ROS 2 install adds its own pytest plugins via PYTHONPATH; they need packages this venv lacks
+addopts = ["-p", "no:launch_testing", "-p", "no:launch_ros"]
+markers = ["slow: multi-episode policy rollouts (deselect with -m 'not slow')"]

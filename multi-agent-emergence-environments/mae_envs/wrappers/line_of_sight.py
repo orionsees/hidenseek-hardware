@@ -1,4 +1,4 @@
-import gym
+import mujoco_worldgen.gym_compat as gym
 import numpy as np
 from mae_envs.util.vision import insight, in_cone2d
 from mae_envs.wrappers.util import update_obs_space

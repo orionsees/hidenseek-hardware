@@ -1,4 +1,4 @@
-import gym
+import mujoco_worldgen.gym_compat as gym
 import numpy as np
 from mae_envs.wrappers.multi_agent import (SplitMultiAgentActions, SplitObservations,
                                            SelectKeysWrapper)

@@ -1,9 +1,9 @@
 import numpy as np
 import time
-from mujoco_py import const, MjViewer, ignore_mujoco_warnings
-import glfw
-from gym.spaces import Box
-from gym.spaces import MultiDiscrete
+from mujoco_worldgen.mjsim import const, MjViewer, ignore_mujoco_warnings
+from mujoco_worldgen.mjsim import glfw
+from mujoco_worldgen.gym_compat.spaces import Box
+from mujoco_worldgen.gym_compat.spaces import MultiDiscrete
 
 
 class EnvViewer(MjViewer):

@@ -1,9 +1,9 @@
 #!/usr/bin/env python
 import time
-import glfw
+from mujoco_worldgen.mjsim import glfw
 import numpy as np
 from operator import itemgetter
-from mujoco_py import const, MjViewer
+from mujoco_worldgen.mjsim import const, MjViewer
 from mujoco_worldgen.util.types import store_args
 from ma_policy.util import listdict2dictnp
 

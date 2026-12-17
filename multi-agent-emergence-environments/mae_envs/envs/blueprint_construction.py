@@ -1,5 +1,5 @@
 import numpy as np
-import gym
+import mujoco_worldgen.gym_compat as gym
 from mae_envs.wrappers.multi_agent import (SplitMultiAgentActions, SplitObservations,
                                            SelectKeysWrapper)
 from mae_envs.wrappers.util import (DiscretizeActionWrapper, MaskActionWrapper,

@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mujoco-worldgen"
+version = "0.1.0"
+description = "Randomized MuJoCo world generation, ported to MuJoCo 4 (mujoco_py-compatible shim in mujoco_worldgen.mjsim)"
+requires-python = ">=3.12"
+dependencies = [
+    "mujoco==4.1.0",
+    "numpy>=2",
+    "scipy",
+    "xmltodict>=0.14",
+    "jsonnet",
+    "click",
+]
+
+[tool.setuptools.packages.find]
+include = ["mujoco_worldgen*"]

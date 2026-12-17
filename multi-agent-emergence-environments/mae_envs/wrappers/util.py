@@ -1,6 +1,6 @@
-import gym
-from mujoco_py import MujocoException
-from gym.spaces import Dict, Box
+import mujoco_worldgen.gym_compat as gym
+from mujoco_worldgen.mjsim import MujocoException
+from mujoco_worldgen.gym_compat.spaces import Dict, Box
 import numpy as np
 from copy import deepcopy
 import logging

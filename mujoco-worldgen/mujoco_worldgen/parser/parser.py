@@ -37,7 +37,8 @@ def parse_file(xml_path, enforce_validation=True):
     with open(xml_path) as f:
         xml_string = f.read()
 
-    xml_doc_dict = xmltodict.parse(xml_string.strip())
+    # xmltodict >= 0.14 returns plain dicts by default; this code base relies on OrderedDict.
+    xml_doc_dict = xmltodict.parse(xml_string.strip(), dict_constructor=OrderedDict)
     assert 'mujoco' in xml_doc_dict, "XML must contain <mujoco> node"
     xml_dict = xml_doc_dict['mujoco']
     assert isinstance(xml_dict, OrderedDict), \
@@ -110,7 +111,7 @@ def extract_includes(xml_dict, root_xml_path, enforce_validation=True):
                 assert exists(include_path), "Cannot include file: %s" % include_path
                 with open(include_path) as f:
                     include_string = f.read()
-                include_xml = xmltodict.parse(include_string.strip())
+                include_xml = xmltodict.parse(include_string.strip(), dict_constructor=OrderedDict)
                 closure_transform(transform_include)(include_xml)
                 assert "mujocoinclude" in include_xml, "Missing <mujocoinclude>."
                 include_xmls.append(include_xml["mujocoinclude"])

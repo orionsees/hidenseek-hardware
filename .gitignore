@@ -1,1 +1,23 @@
-.setup_done
+# environment
+.venv/
+
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+
+# mujoco / runs
+MUJOCO_LOG.TXT
+*.mp4
+*.log
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
+
+# local reference material
+docs/*.pdf

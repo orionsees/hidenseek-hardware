@@ -1,8 +1,8 @@
-import gym
+import mujoco_worldgen.gym_compat as gym
 import numpy as np
 from mae_envs.wrappers.util import update_obs_space
 from mujoco_worldgen.util.types import store_args
-from gym.spaces import Tuple, MultiDiscrete
+from mujoco_worldgen.gym_compat.spaces import Tuple, MultiDiscrete
 
 
 class FoodHealthWrapper(gym.Wrapper):

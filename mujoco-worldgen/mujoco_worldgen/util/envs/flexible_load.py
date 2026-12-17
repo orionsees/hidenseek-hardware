@@ -6,7 +6,7 @@ from os.path import join
 from collections import OrderedDict
 from glob import glob
 
-from mujoco_py import load_model_from_xml, load_model_from_mjb, MjSim
+from mujoco_worldgen.mjsim import load_model_from_xml, load_model_from_mjb, MjSim
 from runpy import run_path
 
 from mujoco_worldgen import Env

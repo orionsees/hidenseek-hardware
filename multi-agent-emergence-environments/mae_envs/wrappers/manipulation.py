@@ -1,5 +1,5 @@
-import gym
-from gym.spaces import Discrete, MultiDiscrete, Tuple
+import mujoco_worldgen.gym_compat as gym
+from mujoco_worldgen.gym_compat.spaces import Discrete, MultiDiscrete, Tuple
 import numpy as np
 from mujoco_worldgen.util.rotation import mat2quat
 from mae_envs.wrappers.util import update_obs_space
@@ -55,7 +55,7 @@ class GrabObjWrapper(gym.Wrapper):
         if self.obj_in_game_metadata_keys is not None:
             self.actual_body_slice = np.concatenate([self.metadata[k] for k in self.obj_in_game_metadata_keys])
         else:
-            self.actual_body_slice = np.ones((len(self.body_names))).astype(np.bool)
+            self.actual_body_slice = np.ones((len(self.body_names))).astype(bool)
         actual_body_names = list(compress(self.body_names, self.actual_body_slice))
         self.n_obj = len(actual_body_names)
 
@@ -146,8 +146,11 @@ class GrabObjWrapper(gym.Wrapper):
             if self.grab_dist is not None:
                 grab_vec = self.grab_dist / (1e-3 + np.linalg.norm(grab_vec)) * grab_vec
 
-            # The distance constraint needs to be rotated into the frame of reference of the agent
-            sim.model.eq_data[self.agent_eq_ids[agent_idx], :3] = np.matmul(agent_rot.T, grab_vec)
+            # The distance constraint needs to be rotated into the frame of reference of the agent.
+            # MuJoCo 1.50 stored the weld offset as R1^T (x1 - x2); MuJoCo >= 2 stores
+            # R1^T (x2 - x1) (verified by compiling the same weld in both versions), so the
+            # sign is flipped here to keep the original grab geometry.
+            sim.model.eq_data[self.agent_eq_ids[agent_idx], :3] = -np.matmul(agent_rot.T, grab_vec)
             # The angle constraint is the difference between the agents frame and the objects frame
             sim.model.eq_data[self.agent_eq_ids[agent_idx], 3:] = mat2quat(np.matmul(agent_rot.T, obj_rot))
 
@@ -239,7 +242,7 @@ class LockObjWrapper(gym.Wrapper):
         if self.obj_in_game_metadata_keys is not None:
             self.actual_body_slice = np.concatenate([self.metadata[k] for k in self.obj_in_game_metadata_keys])
         else:
-            self.actual_body_slice = np.ones((len(self.body_names))).astype(np.bool)
+            self.actual_body_slice = np.ones((len(self.body_names))).astype(bool)
 
         actual_body_names = list(compress(self.body_names, self.actual_body_slice))
         self.n_obj = len(actual_body_names)
